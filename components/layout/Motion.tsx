@@ -29,12 +29,15 @@ const REVEAL = { opacity: 1, y: 0, duration: 1.4, ease: "expo.out", clearProps: 
 let pendingHash = ""; // an anchor on the page we are going to ("#cases"): the new page opens right there, then fades in
 
 const target = (hash: string) => (hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null);
+// a section has a wide empty space above its heading; going to one, the page stops with the heading near the top, not with that
+// empty space (a couple of hundred pixels of it) at the top
+const anchorOff = (el: HTMLElement) => Math.max(0, (parseFloat(getComputedStyle(el).paddingTop) || 0) - 64);
 // a gentle in-and-out glide, longer for a longer way (never abrupt at either end)
 const glide = (el: HTMLElement) => {
   const lenis = window.__lenis;
   if (!lenis) return el.scrollIntoView({ behavior: "smooth" });
-  const far = Math.abs(el.getBoundingClientRect().top);
-  lenis.scrollTo(el, { duration: Math.min(2.4, Math.max(1.2, far / 1100)), easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2) });
+  const far = Math.abs(el.getBoundingClientRect().top + anchorOff(el));
+  lenis.scrollTo(el, { offset: anchorOff(el), duration: Math.min(3.2, Math.max(1.8, far / 800)), easing: (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
 };
 
 const uniq = <T,>(a: T[]) => Array.from(new Set(a));
@@ -55,7 +58,7 @@ export default function Motion() {
   useEffect(() => {
     if (!html().hasAttribute("data-motion")) return;
     // lenis.dev's own setting: the library's defaults (lerp 0.1), nothing exaggerated
-    const lenis = new Lenis({ lerp: 0.14, smoothWheel: true, anchors: true });
+    const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, smoothWheel: true }); // a slower, softer glide: the wheel eases in and settles gently
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
@@ -78,7 +81,7 @@ export default function Motion() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || leaving) return;
       const a = (e.target as Element | null)?.closest("a");
       const href = a?.getAttribute("href");
-      if (!a || !href || a.target === "_blank" || a.hasAttribute("download") || !href.startsWith("/") || href.startsWith("//")) return;
+      if (!a || !href || a.target === "_blank" || a.hasAttribute("download") || (!href.startsWith("/") && !href.startsWith("#")) || href.startsWith("//")) return;
       const url = new URL(href, location.href);
       if (url.pathname === location.pathname) {
         // the same page: glide to the anchor (the router would jump there)
@@ -199,13 +202,13 @@ export default function Motion() {
           // Going to a section of another page (the Cases link, from anywhere): the page opens already at that section, while it
           // is still out of sight, then eases in. No long scroll down from the top, no jump once it is showing.
           gsap.set(main, { opacity: 0, y: 14 });
-          window.__lenis?.scrollTo(section, { immediate: true, force: true });
+          window.__lenis?.scrollTo(section, { offset: anchorOff(section), immediate: true, force: true });
           history.replaceState(null, "", location.pathname + location.search + hash);
           ScrollTrigger.refresh();
           // a picture above it can still settle into its size: keep the section where it is until the page is showing
           const hold = () => {
-            const off = section.getBoundingClientRect().top;
-            if (Math.abs(off) > 2) window.__lenis?.scrollTo(section, { immediate: true, force: true });
+            const off = section.getBoundingClientRect().top + anchorOff(section);
+            if (Math.abs(off) > 2) window.__lenis?.scrollTo(section, { offset: anchorOff(section), immediate: true, force: true });
           };
           const t1 = window.setTimeout(hold, 60);
           gsap.to(main, { opacity: 1, y: 0, duration: 0.5, delay: 0.08, ease: "power2.out", clearProps: "opacity,transform", onStart: hold });

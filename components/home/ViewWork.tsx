@@ -10,7 +10,7 @@ export default function ViewWork() {
       onClick={() => {
         const to = document.getElementById("cases");
         if (!to) return;
-        if (window.__lenis) window.__lenis.scrollTo(to, { duration: 1.6, offset: -24, easing: (t: number) => 1 - Math.pow(1 - t, 3) });
+        if (window.__lenis) window.__lenis.scrollTo(to, { duration: 2.2, offset: -24, easing: (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
         else to.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
     >

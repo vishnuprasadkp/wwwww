@@ -64,7 +64,7 @@ export default function TocRail() {
 
   const go = (it: Item) => {
     const y = it.target.getBoundingClientRect().top + window.scrollY - 90;
-    if (window.__lenis) window.__lenis.scrollTo(Math.max(0, y), { duration: 1.2 });
+    if (window.__lenis) window.__lenis.scrollTo(Math.max(0, y), { duration: 2, easing: (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
     else window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   };
 

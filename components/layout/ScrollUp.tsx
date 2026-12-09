@@ -17,15 +17,15 @@ export default function ScrollUp() {
       href="#header"
       aria-label="Back to top"
       tabIndex={show ? 0 : -1}
-      className={`group fixed bottom-3 left-[calc(50%-var(--nivvi,0px)/2)] z-10 h-[60px] w-[60px] -translate-x-1/2 transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`group fixed bottom-3 left-[calc(50%-var(--nivvi,0px)/2)] z-10 h-[40px] w-[40px] -translate-x-1/2 transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      <span className="absolute left-[5px] top-[5px] h-[50px] w-[50px] rounded-full bg-[#121212]" />
+      <span className="absolute inset-0 rounded-full border border-white/60 bg-white/55 shadow-[0_4px_16px_rgba(18,18,18,0.12)] backdrop-blur-md backdrop-saturate-150" />
       <svg
         viewBox="0 0 18 18"
-        className="absolute left-[21px] top-[21px] h-[18px] w-[18px] transition-[top] duration-200 group-hover:top-[17px]"
+        className="absolute left-[13px] top-[13px] h-[14px] w-[14px] text-[#121212] transition-[top] duration-200 group-hover:top-[11px]"
         fill="none"
-        stroke="rgb(231,226,225)"
-        strokeWidth="1.26"
+        stroke="currentColor"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
