@@ -8,7 +8,7 @@ import NyrroStory from "./NyrroStory";
 import SoundToggle from "./SoundToggle";
 import { ambience } from "@/lib/ambience";
 import { fullScreenHeight } from "@/lib/screen";
-import { HERO_INK } from "@/lib/painting";
+import { HERO_INK, HERO_INKS } from "@/lib/painting";
 
 /**
  * The beetle film on its own: it fills the screen, whatever its size, with the moving colour of the hero's film and the one
@@ -58,7 +58,7 @@ export default function NyrroFilm() {
     <div ref={box} className="fixed left-0 right-0 top-0 z-[60] h-[100lvh] overflow-hidden" style={{ background: "#3e3e3e" }}>{/* (the full screen, a phone's browser bar hidden or not) */}
       {hero && (
         <>
-          <HeroInk palette={HERO_INK} spread={false} speed={3} grain={1} fixedScale={hero.ink} />
+          <HeroInk palette={HERO_INK} cycle={HERO_INKS} stir grass spread={false} speed={3} grain={1} fixedScale={hero.ink} />
           <div className="absolute inset-0" style={{ opacity: 0.75 }}>
             <HeroFilm place="top" from="right" full />
           </div>

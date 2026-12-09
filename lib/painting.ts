@@ -77,3 +77,15 @@ export const HERO_INK: InkPalette = {
   deep: [0.135, 0.135, 0.142], // shadow
   grey: [0.31, 0.295, 0.28], // a warm grey that drifts through
 };
+
+/**
+ * The hero's wash goes through the colours of the case study cards on the home page, in their darker shades: the AI agent's
+ * terracotta, Enterprise Search's blue-grey and Adeo's green, each with its own light and shade.
+ */
+const card = (pale: string, light: string, mid: string, deep: string, grey: string): InkPalette => ({ pale: hex(pale).map((v) => v / 255) as Rgb, light: hex(light).map((v) => v / 255) as Rgb, mid: hex(mid).map((v) => v / 255) as Rgb, deep: hex(deep).map((v) => v / 255) as Rgb, grey: hex(grey).map((v) => v / 255) as Rgb });
+export const HERO_INKS: InkPalette[] = [
+  HERO_INK,
+  card("#a2613f", "#975839", "#8b4e33", "#703e29", "#8a5f4a"), // the AI agent card's terracotta
+  card("#8fa5af", "#839aa4", "#76909b", "#5f7883", "#7e929a"), // the Enterprise Search card's blue-grey
+  card("#718d6f", "#668368", "#5a7759", "#476146", "#667b63"), // the Adeo card's green
+];

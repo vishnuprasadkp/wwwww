@@ -641,7 +641,7 @@ export function buildBeetle(wingTex: THREE.Texture, wingDots: THREE.BufferGeomet
   });
 
   // wings: the beetle's own painted wings, folded under the cases until it flies
-  const WL = 4.4; // large: the wings lead
+  const WL = 3.7; // the wings lead, a little smaller
   const wg = new THREE.PlaneGeometry(WL, WL * WING_ASPECT, 28, 14);
   wg.translate(-(WING_BASE[0] - 0.5) * WL, -(0.5 - WING_BASE[1]) * WL * WING_ASPECT, 0);
   wg.rotateX(Math.PI / 2); // flat, the front edge forwards (+z)
@@ -820,7 +820,7 @@ export default function HeroFilm({ palette, place = "foot", from, full = false, 
     const hb0 = host.getBoundingClientRect();
     const D_K = boxPx
       ? 0.56 * clamp(Math.max(200, boxPx.h) / Math.max(300, boxPx.w) / 0.62, 1, 1.4) * (Math.max(200, hb0.height) / Math.max(200, boxPx.h)) // seen through the box: as large as in a film the box's size
-      : (full ? 1.45 : 1) * 0.56 * clamp(Math.max(200, hb0.height) / Math.max(300, hb0.width) / 0.62, 1, 1.4); // a large beetle, close to you // one beetle everywhere: the same beetle, framed and flying as at the foot
+      : (full ? 1.45 * (1 + 0.85 * clamp((Math.max(200, hb0.height) / Math.max(300, hb0.width) - 0.65) / 0.25, 0, 1)) : 1) * 0.56 * clamp(Math.max(200, hb0.height) / Math.max(300, hb0.width) / 0.62, 1, 1.4); // a large beetle, close to you // one beetle everywhere: the same beetle, framed and flying as at the foot
     const CLAY = palette ?? GREY; // the painting's own colours: its smoke and the paint the beetle leaves take them
     const box = host.getBoundingClientRect();
     const PW = Math.max(300, Math.round(box.width));
@@ -1074,7 +1074,7 @@ void main(){
     // nearly level as it comes down; and it lifts and dips its head a little now and then, never the same twice
     const FLY_PITCH = -0.3;
     const nodPh = [rnd(0, TAU), rnd(0, TAU)];
-    const nodAt = (t: number) => 0.1 * Math.sin(t * 0.31 + nodPh[0]) + 0.05 * Math.sin(t * 0.83 + nodPh[1]);
+    const nodAt = (t: number) => 0.04 * Math.sin(t * 0.31 + nodPh[0]) + 0.015 * Math.sin(t * 0.83 + nodPh[1]);
     // the frame it is seen through, on the canvas (-1..1): the hero's box within the whole screen, or all of it
     const FULL_FRAME = { x0: -1, x1: 1, y0: -1, y1: 1 };
     const view = () => {
@@ -1109,6 +1109,7 @@ void main(){
       boost: 1, // out of sight it flies faster, so it is never gone for long
       since: 0,
       hoverPlan: false,
+      pullS: 0,
       hoverUntil: 0,
       turnIn: 0.26, // how far it is turned your way, side on (each pass a little different), and how it leans
       lean: 0,
@@ -1214,7 +1215,145 @@ void main(){
       const p = clamp(((f.y1 - f.y0) / 2 - f.hh0) / Math.max(1e-3, 1 - f.hh0), 0, 1); // how far the window has opened
       return 1 + (D_FULL / D_K - 1) * p * p * (3 - 2 * p);
     };
-    const depthK = (t: number) => 1 + 0.08 * Math.sin(path.fq[3] * TAU * t + path.ph[3]);
+    const depthK = (t: number) => 1 + 0.025 * Math.sin(path.fq[3] * TAU * t + path.ph[3]);
+    // now and then it flies off, the way anyone would who is going a long way and coming back: it heads away from you, keeps on a
+    // while, turns right round (in a wide, slow arc, as a man would turn), and comes back towards you on a line of its own,
+    // and then eases into its ordinary flight on its way across. All of it in the world itself: one pace, level, its back up
+    // and its head the way it is going (so it grows small as it goes and large as it comes, as anything really would).
+    const s5 = (x: number) => x * x * x * (x * (x * 6 - 15) + 10); // eased at both ends
+    const s5c = (x: number) => s5(clamp(x, 0, 1));
+    const away = { t0: 0, next: 32 + Math.random() * 14, on: false }; // (not for the first half minute or so)
+    const aw2 = { k: 1, wq: 0, om: 0 };
+    const trip = { T: 30, s: 1, phi0: 0, a1: 1, a2: 3.1, a3: -1, tA: 4, tB: 6, tC: 9, tD: 6, tE: 4, V: 0.55, vh0: 0.4, vy0: 0, y0: 0, y: 0, a: 0, b: 0, d0: 8, r: new THREE.Vector3(), f: new THREE.Vector3(), p0: new THREE.Vector3(), vel: new THREE.Vector3(), hd: new THREE.Vector3(), xv: new THREE.Vector3(), yv: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), m: new THREE.Matrix4(), q: new THREE.Quaternion(), th: 0, s1: new THREE.Vector3(), s2: new THREE.Vector3() };
+    const tripPhi = (tau: number) => trip.phi0 + trip.a1 * s5c(tau / trip.tA) + trip.a2 * s5c((tau - trip.tA - trip.tB) / trip.tC) + trip.a3 * s5c((tau - trip.tA - trip.tB - trip.tC - trip.tD) / trip.tE);
+    const tripSpeed = (tau: number) => trip.vh0 + (trip.V - trip.vh0) * s5c(tau / 2.5);
+    // how it looks from the screen's side: its heading on the screen, from the way it is moving
+    const screenHeading = (p: THREE.Vector3, v: THREE.Vector3, fallback: number) => {
+      trip.s1.copy(p).project(camera);
+      trip.s2.copy(p).addScaledVector(v, 0.1).project(camera);
+      const dx = (trip.s2.x - trip.s1.x) * camera.aspect;
+      const dy = trip.s2.y - trip.s1.y;
+      return Math.hypot(dx, dy) > 1e-5 ? Math.atan2(dy, dx) : fallback;
+    };
+    // the course, in the world: written into `out`; the one pace; (a, b) across and away from where it set out
+    const tripAt = (tau: number, out: THREE.Vector3) => out.copy(trip.p0).addScaledVector(trip.r, trip.a).addScaledVector(trip.f, trip.b);
+    const awayK = (t: number, dt: number, F: { cx: number; cy: number; hw: number; hh: number }, out: THREE.Vector3) => {
+      if (!away.on) {
+        if (t > away.next && path.mode === "pass" && !path.peek && Math.abs(Math.sin(path.th)) < 0.4 && dt > 0) {
+          camera.getWorldDirection(trip.f);
+          trip.f.y = 0;
+          trip.f.normalize();
+          camR.setFromMatrixColumn(camera.matrixWorld, 0);
+          trip.r.copy(camR);
+          trip.r.y = 0;
+          trip.r.normalize();
+          const vr = fly.v.dot(trip.r);
+          const vf = fly.v.dot(trip.f);
+          trip.s = vr >= 0 ? 1 : -1;
+          trip.phi0 = Math.atan2(vf, Math.abs(vr));
+          trip.vh0 = Math.hypot(vr, vf);
+          trip.V = SPEED * 1.05;
+          trip.vy0 = fly.v.y;
+          trip.y0 = fly.p.y;
+          trip.p0.copy(fly.p);
+          camera.getWorldDirection(fwd);
+          trip.d0 = vA.copy(fly.p).sub(camera.position).dot(fwd);
+          // try different courses until one stays inside the view all the way, goes well out and comes back to about where it
+          // began, in its own time (never the same twice)
+          let best = 1e9;
+          let bp: number[] | null = null;
+          for (let n = 0; n < 40 && best > 0.02; n++) {
+            const a1 = rnd(0.9, 1.45);
+            const a2 = Math.PI + rnd(-0.3, 0.3);
+            const phiEnd = Math.PI + rnd(-0.45, 0.2);
+            const a3 = phiEnd - (trip.phi0 + a1 + a2);
+            const wm = rnd(0.42, 0.55);
+            const tA = Math.max(2.5, (1.875 * a1) / wm);
+            const tC = (1.875 * a2) / wm;
+            const tE = Math.max(2.5, (1.875 * Math.abs(a3)) / wm);
+            const tB = rnd(4, 9);
+            for (let tD = 3; tD <= 14; tD += 1) {
+              trip.a1 = a1;
+              trip.a2 = a2;
+              trip.a3 = a3;
+              trip.tA = tA;
+              trip.tB = tB;
+              trip.tC = tC;
+              trip.tD = tD;
+              trip.tE = tE;
+              const TT = tA + tB + tC + tD + tE;
+              let a = 0;
+              let b = 0;
+              let y = 0;
+              let over = 0;
+              let dmin = 1e9;
+              let dmax = 0;
+              let dEnd = trip.d0;
+              for (let tau = 0; tau < TT; tau += 0.2) {
+                const ph = tripPhi(tau);
+                const vh = tripSpeed(tau);
+                a += trip.s * Math.cos(ph) * vh * 0.2;
+                b += Math.sin(ph) * vh * 0.2;
+                y += trip.vy0 * (1 - s5c(tau / 2.5)) * 0.2;
+                vB.copy(trip.p0).addScaledVector(trip.r, a).addScaledVector(trip.f, b);
+                vB.y = trip.y0 + y;
+                const dd = vA.copy(vB).sub(camera.position).dot(fwd);
+                pA.copy(vB).project(camera);
+                over = Math.max(over, Math.abs(pA.x - F.cx) / F.hw - 0.8, Math.abs(pA.y - F.cy) / F.hh - 0.8);
+                dmin = Math.min(dmin, dd);
+                dmax = Math.max(dmax, dd);
+                dEnd = dd;
+              }
+              const score = Math.max(over, 0) * 4 + Math.max(0.92 * trip.d0 - dmin, 0) + Math.abs(dEnd - trip.d0) * 0.15 + Math.max(3.5 - (dmax - trip.d0), 0) * 0.3;
+              if (score < best) {
+                best = score;
+                bp = [a1, a2, a3, tA, tB, tC, tD, tE];
+              }
+            }
+          }
+          if (bp) {
+            [trip.a1, trip.a2, trip.a3, trip.tA, trip.tB, trip.tC, trip.tD, trip.tE] = bp;
+          }
+          trip.T = trip.tA + trip.tB + trip.tC + trip.tD + trip.tE;
+          trip.a = 0;
+          trip.b = 0;
+          trip.y = 0;
+          trip.th = path.th;
+          away.on = true;
+          away.t0 = t;
+        } else {
+          aw2.k = 1;
+          aw2.wq = 0;
+          return false;
+        }
+      }
+      const tau = t - away.t0;
+      if (tau >= trip.T) {
+        away.on = false;
+        away.next = t + 28 + Math.random() * 18;
+        aw2.k = 1;
+        aw2.wq = 0;
+        joinPath(t, fly.p, trip.th); // it carries straight on across the view from where it is, at the pace it has
+        return false;
+      }
+      const ph = tripPhi(tau);
+      const vh = tripSpeed(tau);
+      trip.a += trip.s * Math.cos(ph) * vh * dt;
+      trip.b += Math.sin(ph) * vh * dt;
+      trip.y += trip.vy0 * (1 - s5c(tau / 2.5)) * dt;
+      tripAt(tau, out);
+      out.y = trip.y0 + trip.y;
+      trip.vel.copy(trip.r).multiplyScalar(trip.s * Math.cos(ph) * vh).addScaledVector(trip.f, Math.sin(ph) * vh);
+      trip.vel.y = trip.vy0 * (1 - s5c(tau / 2.5));
+      aw2.om = (tripPhi(tau + 0.05) - tripPhi(tau - 0.05)) / 0.1;
+      camera.getWorldDirection(fwd);
+      aw2.k = Math.max(0.5, vA.copy(out).sub(camera.position).dot(fwd) / trip.d0);
+      aw2.wq = s5c(tau / 3) * s5c((trip.T - tau) / 3);
+      trip.th = screenHeading(out, trip.vel, trip.th);
+      path.th = trip.th;
+      path.w = 0;
+      return true;
+    };
     // the screen with across measured as up: a frame point (-1..1) there, and where it is now
     const toScreen = (u: number, v: number) => {
       const F = view();
@@ -1382,7 +1521,7 @@ void main(){
           path.bow0 = Math.sign(nx * (CX - mxp) + ny * (CY - lift0 * H - myp) || 1) * rnd(0.11, 0.19);
         }
         // now and then it stops a moment in the air on its way through, hanging there, wings beating, then goes on
-        path.hoverPlan = Math.random() < 0.45;
+        path.hoverPlan = Math.random() < 0.08;
         path.top = false; // (always side on: never seen from above)
         // side on, but never quite the same: turned more or less your way, leaning a little to show more of its back or
         // of its underside
@@ -1500,7 +1639,7 @@ void main(){
       const bow = P.bend * F.hh * Math.sin(Math.PI * clamp(sa / Math.max(0.01, P.len), 0, 1)) * 2;
       // and a soft, slow sway either side of its line, as a real flight has: never ruler-straight, never the same twice
       // (it grows in from where the line begins, out of sight, so it never jerks)
-      const wv = P.wav * (!full && !wideRef.current ? 0.45 : 1) * F.hh * Math.sin((sa / Math.max(0.05, P.wl * F.hh)) * TAU + P.wph) * clamp(sa / (0.6 * F.hh), 0, 1);
+      const wv = P.wav * 0.2 * (!full && !wideRef.current ? 0.45 : 1) * F.hh * Math.sin((sa / Math.max(0.05, P.wl * F.hh)) * TAU + P.wph) * clamp(sa / (0.6 * F.hh), 0, 1);
       let ax = P.x0 + P.lx * sa - P.ly * (bow + wv);
       let ay = P.y0 + P.ly * sa + P.lx * (bow + wv);
       // in the hero's small box, if its body drifts too low or too high to be seen well, it eases back towards the middle
@@ -1510,7 +1649,11 @@ void main(){
         vA.project(camera);
         const by = (vA.y - F.cy) / F.hh;
         const off = by < -0.42 ? -0.42 - by : by > 0.08 ? 0.08 - by : 0; // (its shell and wings above its body, its legs below)
-        ay += clamp(off, -0.8, 0.8) * F.hh * 1.6;
+        // (and the pull itself comes and goes slowly, never all at once, and is let be while it is away: no sudden
+        // swerve up or down)
+        const pullT = away.on ? 0 : clamp(off, -0.8, 0.8) * F.hh * 1.2;
+        P.pullS += (pullT - P.pullS) * Math.min(1, dt * 0.9);
+        ay += P.pullS;
         void ax;
       }
       let goal = Math.atan2(ay - Y, ax - X);
@@ -1549,15 +1692,24 @@ void main(){
         P.hoverPlan = false;
         P.hoverUntil = t + rnd(1.4, 2.6);
       }
-      // (leaving, once its body is past the edge, it picks up speed and darts away, so it is not long going)
-      const leaving = P.mode === "pass" && (r.x * Math.cos(P.th) > 0 || r.y * Math.sin(P.th) > 0) ? clamp(Math.max(Math.abs(r.x), Math.abs(r.y)) - 1, 0, 0.6) / 0.6 : 0;
-      P.boost += ((turning ? 0.45 : clear > 0 ? 1 + 8 * clamp(clear / 0.4, 0, 1) : t < P.hoverUntil ? 0.18 : leaving > 0 ? 1 + 1.6 * leaving * leaving : 1 - 0.4 * Math.exp(-(r.x * r.x + r.y * r.y) / 0.25)) - P.boost) * Math.min(1, dt * (turning ? 9 : clear > 0 ? 8 : 1.6));
+      P.boost += ((turning ? 0.45 : clear > 0 ? 1 + 8 * clamp(clear / 0.4, 0, 1) : 1) - P.boost) * Math.min(1, dt * (turning ? 9 : clear > 0 ? 8 : 1.6)); // (in sight it keeps one pace everywhere: no slowing through the middle, no darting off)
       // coming back in, it has slowed to its own pace by the time any of it shows: never rushing in from the edge
       if (P.mode === "back" || P.mode === "turn") P.boost = Math.min(P.boost, 1 + 8 * clamp(clear / 0.9, 0, 1));
-      P.sx += Math.cos(P.th) * SPEED * P.boost * kx * dt;
-      P.sy += Math.sin(P.th) * SPEED * P.boost * ky * dt;
-      P.d = P.d0 * depthK(t);
-      onFrame(P.sx, P.sy, P.d, pB);
+      const live = awayK(t, dt, F, pB);
+      if (live) {
+        // away: its own course carries it (above); the ordinary one waits
+        P.d = vA.copy(pB).sub(camera.position).dot(camera.getWorldDirection(fwd));
+        const fk = 1 + (aw2.k - 1) * 0.9; // (hazier the further it is: a faint distant flier, but never lost)
+        sketchU.fogNear.value = 6.5 * D_K * fk;
+        sketchU.fogFar.value = 20 * D_K * fk;
+      } else {
+        P.sx += Math.cos(P.th) * SPEED * P.boost * kx * dt;
+        P.sy += Math.sin(P.th) * SPEED * P.boost * ky * dt;
+        P.d = P.d0 * depthK(t);
+        sketchU.fogNear.value = 6.5 * D_K;
+        sketchU.fogFar.value = 20 * D_K;
+        onFrame(P.sx, P.sy, P.d, pB);
+      }
       if (dt > 0) fly.v.copy(pB).sub(fly.p).divideScalar(dt);
       fly.p.copy(pB);
       // where it is in its journey
@@ -1607,6 +1759,16 @@ void main(){
       fly.climb += (climbFor(P.th) - fly.climb) * Math.min(1, dt * 1.2);
       b.root.position.copy(fly.p);
       flyQ(P.th, fly.p, fly.roll, nodAt(t), b.root.quaternion);
+      if (away.on) {
+        // away: its head is the way it is really going, its back up to the sky and never rolling over, leaning a little into its
+        // turn; it blends in from and out to its ordinary flying pose softly
+        trip.hd.copy(trip.vel).normalize();
+        trip.yv.copy(trip.up).addScaledVector(trip.hd, -trip.up.dot(trip.hd)).normalize();
+        trip.xv.crossVectors(trip.yv, trip.hd);
+        trip.m.makeBasis(trip.xv, trip.yv, trip.hd);
+        trip.q.setFromRotationMatrix(trip.m).multiply(fq.l.setFromEuler(fq.e.set(FLY_PITCH * 0.5 + nodAt(t), 0, clamp(-0.4 * aw2.om, -0.3, 0.3))));
+        b.root.quaternion.slerp(trip.q, aw2.wq);
+      }
       // on its way in to a side, lined up and still out of sight: it comes to the edge and peeps in at you
       if (P.peek && P.mode === "back" && hid2 && Math.abs(r2.x) > 1 && Math.abs(wrapA(goal - P.th)) < 0.5 && Math.cos(P.th) * Math.sign(r2.x) < -0.4) peepIn(t, b, Math.sign(r2.x));
     };
@@ -1666,7 +1828,7 @@ void main(){
       vA.set(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize();
       return out.copy(camera.position).addScaledVector(vA, d / vA.dot(fwd));
     };
-    const SPEED = 0.47; // unhurried
+    const SPEED = 0.54; // unhurried, with a little more life
     const planLanding = (t: number, b: NonNullable<typeof beetle>) => {
       fs.v0.copy(fly.v); // it arrives still moving as it was, and slows smoothly to a stop
       fs.v1.set(0, 0, 0);
@@ -2003,7 +2165,7 @@ void main(){
       });
 
       // short pen strokes flick off the wings as they beat and drift away into the air
-      emitCarry += dt * 420 * unfold;
+      emitCarry += dt * 420 * unfold / Math.pow(aw2.k, 4); // (far away it leaves only a faint dust, as it is only a speck there)
       while (emitCarry >= 1) {
         emitCarry -= 1;
         const wi = Math.random() < 0.5 ? 0 : 1;
@@ -2016,7 +2178,7 @@ void main(){
       // the same dust rises off its body wherever it goes, like smoke: thick as it comes walking out of the haze, a soft
       // trail after that, walking or flying
       if (b.root.visible) {
-        bodyCarry += dt * (walking0 ? 260 : fs.mode === "fly" ? 720 : 260); // flying, it trails a fuller cloud round its body
+        bodyCarry += (dt * (walking0 ? 260 : fs.mode === "fly" ? 720 : 260)) / Math.pow(aw2.k, 4); // flying, it trails a fuller cloud round its body
         b.root.getWorldPosition(wp);
         while (bodyCarry >= 1) {
           bodyCarry -= 1;
@@ -2029,7 +2191,7 @@ void main(){
         // in flight, dust pours off the humps of its back and streams out behind it, a long glittering wake
         if ((fs.mode === "fly" && !fly.hidden) || fs.mode === "takeoff" || fs.mode === "land") {
           backCarry += dt * 700 * fs.air;
-          trail.copy(fly.v).multiplyScalar(-0.35);
+          trail.copy(fly.v).multiplyScalar(-0.35 / aw2.k);
           while (backCarry >= 1) {
             backCarry -= 1;
             emitAt.set(rnd(-0.38, 0.38), rnd(0.18, 0.46), rnd(-0.55, 0.15));
@@ -2226,7 +2388,7 @@ void main(){
       if (!alive) return;
       // the same size on screen in every box: as large as it is in the tall painting at the foot of the page, so in the
       // shorter box at the top of the home page it is drawn larger to match
-      beetle = buildBeetle(drawnWing(wingImg), stippledWing(wingImg, 4.4, 30000), sketchU, (VH * pr) / (2 * Math.tan((12 * Math.PI) / 180)), 5);
+      beetle = buildBeetle(drawnWing(wingImg), stippledWing(wingImg, 3.7, 30000), sketchU, (VH * pr) / (2 * Math.tan((12 * Math.PI) / 180)), 5);
       beetle.root.visible = false;
       scene.add(beetle.root);
       // first frame: the paper, before anything

@@ -6,7 +6,7 @@ import HeroInk from "./HeroInk";
 import NyrroStory from "./NyrroStory";
 import SoundToggle from "./SoundToggle";
 import { ambience } from "@/lib/ambience";
-import { HERO_INK } from "@/lib/painting";
+import { HERO_INK, HERO_INKS } from "@/lib/painting";
 import { fullScreenHeight } from "@/lib/screen";
 
 const OPEN_MS = 820;
@@ -214,7 +214,7 @@ export default function HeroFilmPanel({ height }: { height: string }) {
         {size && (
           <>
             {/* the grey painting; the beetle film is drawn over it */}
-            <HeroInk palette={HERO_INK} spread={false} speed={3} grain={1} fixedScale={inkScale} />
+            <HeroInk palette={HERO_INK} cycle={HERO_INKS} stir grass anchor={slot} win={frameRef} spread={false} speed={3} grain={1} fixedScale={inkScale} />
             <div className="absolute inset-0" style={{ opacity: 0.75 }}>
               <HeroFilm place="top" from="right" wide={wide} frameRef={frameRef} box={{ w: size.w, h: size.h }} />
             </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { pageInfo } from "@/lib/nivvi-pages";
-import MothTrail, { MothIcon } from "@/components/copilot/Moth";
+import { MothIcon } from "@/components/copilot/Moth";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /* ------------------------------------------------------------------ state */
@@ -494,7 +494,7 @@ function NivviPanel() {
   const rec = useRef<SR | null>(null);
   const heard = useRef("");
   const panelEl = useRef<HTMLElement>(null);
-  const [signal, setSignal] = useState<{ kind: "send" | "reply"; id: number }>();
+  const [, setSignal] = useState<{ kind: "send" | "reply"; id: number }>();
 
   useEffect(() => {
     const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
@@ -733,7 +733,7 @@ function NivviPanel() {
       className={`nivvi-panel fixed inset-y-0 right-0 z-50 flex min-h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-rule bg-white md:bg-transparent md:w-[min(29vw,440px)] transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "translate-x-full"}`}
     >
       <div aria-hidden className="nivvi-paper pointer-events-none md:hidden" />
-      <MothTrail active={open} busy={busy} signal={signal} />
+      {/* (the moth stays where it is, in the header, its legs and feelers moving: it does not fly about the assistant) */}
 
       {/* header */}
       <div data-ledge="ceiling" className="relative flex h-[57px] shrink-0 items-center justify-between border-b border-rule px-5 font-mono text-[15px] leading-[19px] text-pigment-soft">
