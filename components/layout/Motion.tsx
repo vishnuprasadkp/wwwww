@@ -20,8 +20,12 @@ const HEADINGS = "h1, h2, h3, h4, .font-serif";
 const BLOCKS = "p, dd, dt, li, figcaption, blockquote";
 
 const html = () => document.documentElement;
-// a picture is only uncovered once it is loaded and decoded, so it never pops in half-drawn
-const ready = (img: HTMLImageElement) => (img.complete && img.naturalWidth ? img.decode() : new Promise<void>((r) => (img.onload = () => r()))).catch(() => undefined);
+// a picture is only uncovered once it is loaded and decoded, so it never pops in half-drawn (and if it is very slow, it comes anyway after a moment)
+const ready = (img: HTMLImageElement) =>
+  Promise.race([
+    (img.complete && img.naturalWidth ? img.decode() : new Promise<void>((r) => img.addEventListener("load", () => r(), { once: true }))).catch(() => undefined),
+    new Promise<void>((r) => window.setTimeout(r, 2500)),
+  ]);
 // a picture eases up into place while it fades in, the same way every time: no mask, no drift while it is scrolled
 const COVERED = { opacity: 0, y: 40 };
 const REVEAL = { opacity: 1, y: 0, duration: 1.4, ease: "expo.out", clearProps: "transform" };
@@ -58,7 +62,7 @@ export default function Motion() {
   useEffect(() => {
     if (!html().hasAttribute("data-motion")) return;
     // lenis.dev's own setting: the library's defaults (lerp 0.1), nothing exaggerated
-    const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, smoothWheel: true }); // a slower, softer glide: the wheel eases in and settles gently
+    const lenis = new Lenis({ duration: 1.25, easing: (t: number) => Math.min(1, 1.001 - 2 ** (-10 * t)), smoothWheel: false }); // the wheel, trackpad, keys and touch scroll the page natively (nothing is held back or caught up); Lenis only carries out the glides to a section
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
@@ -129,6 +133,28 @@ export default function Motion() {
     };
   }, [router]);
 
+  // pictures lower down start loading a moment after the page is up, one by one from the top, so each is already in hand when it is scrolled to
+  // (the page itself is never held up for them)
+  useEffect(() => {
+    let alive = true;
+    let timer = 0;
+    const start = window.setTimeout(() => {
+      const imgs = Array.from(document.querySelectorAll<HTMLImageElement>("main img[loading='lazy']")).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
+      let i = 0;
+      const next = () => {
+        if (!alive || i >= imgs.length) return;
+        imgs[i++].loading = "eager";
+        timer = window.setTimeout(next, 300);
+      };
+      next();
+    }, 1200);
+    return () => {
+      alive = false;
+      window.clearTimeout(start);
+      window.clearTimeout(timer);
+    };
+  }, [pathname]);
+
   // each page: set its text and pictures moving as they come into view
   useEffect(() => {
     if (!html().hasAttribute("data-motion")) return;
@@ -159,7 +185,7 @@ export default function Motion() {
             linesClass: "split-line",
             autoSplit: true,
             onSplit: (self) =>
-              gsap.from(self.lines, { yPercent: 100, ...(!caseStudy || el.matches("h1") ? { filter: "blur(6px)", clearProps: "filter" } : {}), duration: 0.8, ease: "expo.out", stagger: 0.08, delay: Math.min(i, 4) * 0.12, scrollTrigger: { trigger: el, start: "top 98%", once: true }, onComplete: () => self.revert() }), // the text goes back to flowing freely (a panel opening, a resize) once it has arrived
+              gsap.from(self.lines, { yPercent: 100, duration: 0.8, ease: "expo.out", stagger: 0.08, delay: Math.min(i, 4) * 0.12, scrollTrigger: { trigger: el, start: "top 98%", once: true }, onComplete: () => self.revert() }), // the text goes back to flowing freely (a panel opening, a resize) once it has arrived
           });
           el.style.visibility = "visible";
         });
