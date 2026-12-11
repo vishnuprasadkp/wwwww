@@ -17,7 +17,7 @@ export default function LogoMarquee() {
     const a = getAsset(id);
     return (
       <li key={`${id}-${dup}`} className="shrink-0" aria-hidden={dup || undefined}>
-        <Image src={a.file} width={w} height={h} alt={dup ? "" : a.alt} style={{ width: w, height: h }} className="max-w-none mix-blend-multiply" />
+        <Image src={a.file} width={w} height={h} alt={dup ? "" : a.alt} style={{ width: w, height: h }} className="max-w-none" />
       </li>
     );
   };
