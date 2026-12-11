@@ -24,7 +24,7 @@ export default function LogoMarquee() {
 
   return (
     <section aria-label="Clients" className="flex h-[100px] items-center overflow-hidden border-y border-rule">
-      <ul className="flex w-max flex-nowrap items-center gap-x-10 pr-10 animate-[marquee_30.0s_linear_infinite] md:gap-x-20 md:pr-20 md:animate-[marquee_37.4s_linear_infinite]">
+      <ul className="flex w-max flex-nowrap items-center gap-x-10 pr-10 animate-[marquee_50s_linear_infinite] md:gap-x-20 md:pr-20 md:animate-[marquee_62s_linear_infinite]">
         {LOGOS.map((l) => logo(l))}
         {LOGOS.map((l) => logo(l, true))}
       </ul>
