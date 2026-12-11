@@ -25,7 +25,7 @@ export default function Section({ label, title, large, intro, stack, statement, 
       <section data-toc={title} className="px-5 pt-24 md:px-8 md:pt-[150px] lg:pt-[200px]">
         <div className="grid gap-4 md:grid-cols-2">
           <h1 className={`font-serif md:pr-10 ${h}`}>{title}</h1>
-          <div className="space-y-7 text-[15px] leading-[24px] md:max-w-[40rem] md:pt-1.5 [&>ul]:!mt-[17px]">{children}</div>
+          <div className="space-y-7 text-[15px] leading-[24px] md:pt-1.5 md:pr-[clamp(0px,3.5vw,72px)] [&>ul]:!mt-[17px]">{children}</div>
         </div>
       </section>
     );

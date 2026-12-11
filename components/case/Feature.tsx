@@ -20,15 +20,15 @@ export default function Feature({ title, lead, note, images = [], beside, childr
         <h3 className={`font-serif text-2xl leading-[32px] md:text-[1.75rem] md:leading-[38px] md:max-w-[min(40rem,calc(50%-8px))]`}>{title}</h3>
       </div>
       <div className="mt-[11px] grid gap-[26px] md:mt-[23px] md:grid-cols-2 md:gap-x-4">
-        <div className="md:max-w-[40rem]">
-          <p className="text-[17px] leading-[26px] md:text-lg md:leading-[30px]">{lead}</p>
+        <div>
+          <p className="text-[15px] leading-[24px]">{lead}</p>
           {children && <div className="mt-1.5 space-y-[26px] text-[15px] leading-[24px]">{children}</div>}
         </div>
         {side ? (
           <div className="md:col-start-2 md:row-start-1">
             <Img id={images[0]} sizes="(min-width: 768px) 50vw, 100vw" />
           </div>
-        ) : note && <p className="text-[17px] leading-[28px] md:text-lg md:leading-[30px] md:max-w-[40rem]">{note}</p>}
+        ) : note && <p className="text-[15px] leading-[24px]">{note}</p>}
       </div>
       {images.length > 0 && !side && (
         <div className="mt-8">

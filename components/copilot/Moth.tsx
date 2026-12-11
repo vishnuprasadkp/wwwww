@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 
 export const INK = "#e4572e"; // the brand orange: only the AI star
-const PAPER = "#eae7e6"; // its fill: the page background, so it is drawn like the logo, as a line
+const PAPER = "#cccbc4"; // its fill: the page background, so it is drawn like the logo, as a line
 /** The three swatch colours the strokes use, one after another, as r,g,b (the moth itself stays the logo grey-brown). */
 const PALETTE: [number, number, number][] = [
   [0x53, 0x66, 0x6f], // blue-grey
@@ -17,7 +17,7 @@ export const MOTH_COLORS: MothColors = {
   grey: "#6e564f", // fore wings: the logo's grey-brown, a little deeper
   hind: "#8d7168", // hind wings: a lighter tone of the same, so they stand clear of the fore wings
   deep: "#4c3d38", // body, head, antennae and legs
-  vein: "#eae7e6", // the pattern: pale lines, the page colour
+  vein: "#cccbc4", // the pattern: pale lines, the page colour
 };
 
 const PIVOT = "20 13"; // shoulder

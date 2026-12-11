@@ -22,14 +22,14 @@ export default function CaseHero({ meta }: { meta: CaseMeta }) {
           <p className="font-mono text-sm leading-[22px] text-pigment-soft md:max-w-[40rem]">{meta.tags.join(" / ")}</p>
           <h1 className="mt-2.5 font-serif text-[1.875rem] leading-[40px] md:max-w-[40rem] md:text-[2.25rem] md:leading-[46px]">{meta.title}</h1>
         </div>
-        <p className="text-[15px] leading-[24px] md:max-w-[40rem] md:self-end md:pb-[6px]">{meta.summary}</p>
+        <p className="text-[15px] leading-[24px] md:self-end md:pb-[6px] md:pr-[clamp(0px,7vw,140px)]">{meta.summary}</p>
       </div>
 
       <figure className="mt-5 px-5 md:mt-8 md:px-8">
         <Img id={meta.hero} priority />
       </figure>
 
-      <dl className="mt-8 grid px-5 md:-mb-[43px] md:pl-8 md:pr-0 grid-cols-2 gap-y-8 md:grid-cols-4">
+      <dl className="mt-4 grid px-5 md:-mb-[43px] md:pl-8 md:pr-0 grid-cols-1 gap-y-6 md:mt-8 md:grid-cols-4 md:gap-y-8">
         {[...rows, ...brief].map(([k, v]) => (
           <div key={k} className="pr-6 md:pr-12">
             <dt className="font-mono text-[15px] leading-[24px] text-pigment-soft">{k}</dt>

@@ -14,7 +14,7 @@ export default function ViewWork() {
         else to.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
     >
-      See selected work
+      See selected works
     </ArrowLink>
   );
 }

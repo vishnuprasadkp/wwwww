@@ -1,6 +1,6 @@
 /** Titled statements: problems, roles, reflections. Sits in the right column. */
 export function Points({ children }: { children: React.ReactNode }) {
-  return <div className="rc flex flex-col gap-6 md:max-w-[40rem]">{children}</div>;
+  return <div className="rc flex flex-col gap-6">{children}</div>;
 }
 
 export function Point({ title, children }: { title: string; children?: React.ReactNode }) {
@@ -14,7 +14,7 @@ export function Point({ title, children }: { title: string; children?: React.Rea
 
 /** A progression (Ask → Configure → Govern); same treatment as Points. */
 export function Pillars({ children }: { children: React.ReactNode }) {
-  return <div className="rc flex flex-col gap-6 md:max-w-[40rem]">{children}</div>;
+  return <div className="rc flex flex-col gap-6">{children}</div>;
 }
 
 export function Pillar({ title, children }: { title: string; children: React.ReactNode }) {

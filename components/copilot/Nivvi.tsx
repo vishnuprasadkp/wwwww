@@ -221,6 +221,13 @@ export function NivviProvider({ children }: { children: React.ReactNode }) {
       }
     };
     apply();
+    // iOS can skip the last resize event when the keyboard is dismissed (tap away, "done", swipe), which left the panel
+    // short with the input floating mid-screen; so while the panel is open on a phone, read the real size a few times a second
+    const poll = open && vv ? window.setInterval(sizePanel, 200) : 0;
+    const settle = () => {
+      for (const ms of [120, 400, 900, 1600]) window.setTimeout(sizePanel, ms);
+    };
+    window.addEventListener("focusout", settle);
     window.addEventListener("resize", apply);
     vv?.addEventListener("resize", track);
     vv?.addEventListener("scroll", track);
@@ -232,6 +239,8 @@ export function NivviProvider({ children }: { children: React.ReactNode }) {
       vv?.removeEventListener("scroll", track);
       window.removeEventListener("focusin", track);
       window.removeEventListener("focusout", track);
+      window.removeEventListener("focusout", settle);
+      window.clearInterval(poll);
       cancelAnimationFrame(raf);
       window.clearTimeout(hideTimer);
       resetPanel();

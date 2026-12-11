@@ -1,7 +1,7 @@
 import { SourceLink } from "@/components/ui/ArrowLink";
 
 export function Stats({ children }: { children: React.ReactNode }) {
-  return <dl className="rc flex flex-col gap-[26px] md:max-w-[40rem]">{children}</dl>;
+  return <dl className="rc flex flex-col gap-[26px]">{children}</dl>;
 }
 
 /** value: the headline figure. label: short caption under it. children: longer explanation. */

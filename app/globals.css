@@ -29,7 +29,7 @@
 
 @layer base {
   html {
-    background: #eae7e6; /* paper colour, so overscroll / bars never flash white */
+    background: #cccbc4; /* paper colour, so overscroll / bars never flash white */
     overscroll-behavior-y: none;
     color: var(--color-pigment);
     scroll-behavior: smooth;
@@ -63,18 +63,23 @@
 /* Case-study / about body: a two-column grid. Lead text left, supporting blocks right. */
 .case-grid { display: grid; row-gap: 26px; grid-template-columns: minmax(0, 1fr); } /* (on a phone one column, never wider than the screen) */
 .case-grid > p { font-size: 0.9375rem; line-height: 24px; }
-.case-grid > p:first-of-type { font-size: 1.0625rem; line-height: 26px; }
-.case-grid.lead-lg > p:first-of-type { font-size: 1.0625rem; line-height: 26px; }
+.case-grid > p:first-of-type { font-size: 0.9375rem; line-height: 24px; }
+.case-grid.lead-lg > p:first-of-type { font-size: 0.9375rem; line-height: 24px; }
 .case-grid.statement > p:nth-of-type(2) { font-size: 1.625rem; line-height: 40px; }
 .case-grid > figure { margin: 0; }
+/* on a phone the gap between a picture and the text next to it is the page's side padding (20px), as in the margins */
+@media (max-width: 767px) {
+  .case-grid > p + figure, .case-grid > ul + figure, .case-grid > div + figure { margin-top: -10px; }
+  .case-grid > figure + p, .case-grid > figure + ul, .case-grid > figure + div { margin-top: -10px; }
+}
 /* in the big blocks the sub-text (captions, notes, the source line) is one step down from the lead text */
 .case-grid.big .rc, .case-grid.big .rc dd, .case-grid.big .rc div, .case-grid.big > p.src { font-size: 0.9375rem; line-height: 24px; }
 .case-grid.big .rc dt { font-size: 1.75rem; line-height: 42px; }
 .case-grid > p.cap { font-size: 0.9375rem; line-height: 24px; }
 .case-grid > article { margin-top: 56px; }
 @media (min-width: 768px) {
-  .case-grid > p:first-of-type { font-size: 1.125rem; line-height: 30px; }
-  .case-grid.lead-lg > p:first-of-type { font-size: 1.125rem; line-height: 28px; }
+  .case-grid > p:first-of-type { font-size: 0.9375rem; line-height: 24px; }
+  .case-grid.lead-lg > p:first-of-type { font-size: 0.9375rem; line-height: 24px; }
   /* on the web the 16px text is 15px, on a 24px line */
   .case-grid > p, .case-grid > p.cap { font-size: 0.9375rem; line-height: 24px; }
   .case-grid.big .rc, .case-grid.big .rc dd, .case-grid.big .rc div, .case-grid.big > p.src { font-size: 0.9375rem; line-height: 24px; }
@@ -84,7 +89,7 @@
   .case-grid > .rc { grid-column: 2; }
   .case-grid > figure, .case-grid > article, .case-grid > .full { grid-column: 1 / -1; }
   .case-grid > article { margin-top: 114px; }
-  .case-grid > p:first-of-type, .case-grid > p { max-width: 40rem; }
+
   .case-grid > p.cap { grid-column: 2; grid-row: 1; }
   .case-grid.sub { grid-template-rows: auto 1fr; }
   .case-grid.sub > p:first-of-type { grid-row: 1 / span 2; }
@@ -93,7 +98,12 @@
   .case-grid:has(> p.src) > .rc { grid-row: 1 / span 2; }
   .case-grid > p.src { grid-row: 2; }
   .case-grid.stack > * { grid-column: 1; }
-  .case-grid.stack > figure { grid-column: 2; grid-row: 1 / span 3; }
+  /* the text keeps its own spacing however tall the picture beside it is: the spare height goes to the last (1fr) row */
+  .case-grid.stack { grid-template-rows: repeat(8, min-content) 1fr; row-gap: 0; }
+  .case-grid.stack > :not(figure) { margin-bottom: 26px; }
+  .case-grid.stack > figure { grid-column: 2; grid-row: 1 / -1; }
+  /* air on the right of the text, in both columns */
+  .case-grid > p, .case-grid > .rc, .case-grid.stack > :not(figure) { padding-right: clamp(0px, 3.5vw, 72px); }
 }
 
 /* Fixed paper texture behind every page. Framer: a 1654px-tall layer (1728px wide on desktop, viewport wide on
@@ -107,7 +117,7 @@
   z-index: -1;
   opacity: 0.9;
   pointer-events: none;
-  background: #e8e5e4 url("/images/site/paper-sm.webp") center top / cover no-repeat;
+  background: rgb(225 228 221) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply;
 }
 @media (min-width: 768px) {
   .paper-bg { background-image: url("/images/site/paper.webp"); }
@@ -147,7 +157,7 @@
 @keyframes nivvi-pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 /* Mobile panel is full-screen, so it repeats the page's paper layer with identical geometry (seamless).
    From 768px up the panel is transparent and the page's own fixed texture shows straight through. */
-.nivvi-paper { position: absolute; top: 0; left: 0; width: 100%; height: max(1654px, 100lvh); opacity: 0.9; background: #e8e5e4 url("/images/site/paper-sm.webp") center top / cover no-repeat; }
+.nivvi-paper { position: absolute; top: 0; left: 0; width: 100%; height: max(1654px, 100lvh); opacity: 0.9; background: rgb(225 228 221) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply; }
 @keyframes nivvi-wave { 0%, 100% { transform: scaleY(0.18); } 50% { transform: scaleY(1); } }
 
 /* Full-screen Nyrro on phones: nothing from the page may show around or under it, only the paper. */
@@ -157,7 +167,7 @@
 
 /* Phone panel: paper-coloured shadow above and below, so a one-frame lag while the keyboard moves never exposes the page. */
 @media (max-width: 767.98px) {
-  .nivvi-panel { box-shadow: 0 -160px 0 0 #eae7e6, 0 160px 0 0 #eae7e6; }
+  .nivvi-panel { box-shadow: 0 -160px 0 0 #cccbc4, 0 160px 0 0 #cccbc4; }
 }
 
 /* The panel-header mark. At first it is the moth icon, which the roaming moth stands in for (so the icon hides). When
@@ -216,8 +226,8 @@ aside[data-moth-away] .nivvi-mark { width: 0; margin-top: 0; margin-right: -8px;
 html[data-loading] { overflow: hidden; }
 html[data-loading] .loader { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: none; }
 /* the paper over the page, laid exactly as the page lays its own (the same layer, the same size and the same fit), so its grain is the same size as the page's and does not change when the opening is gone */
-.loader-bg { position: absolute; inset: 0; background: #eae7e6; pointer-events: auto; overflow: hidden; }
-.loader-bg::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: max(1654px, 100lvh); opacity: 0.9; background: #e8e5e4 url("/images/site/paper-sm.webp") center top / cover no-repeat; }
+.loader-bg { position: absolute; inset: 0; background: #cccbc4; pointer-events: auto; overflow: hidden; }
+.loader-bg::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: max(1654px, 100lvh); opacity: 0.9; background: rgb(225 228 221) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply; }
 @media (min-width: 768px) { .loader-bg::before { background-image: url("/images/site/paper.webp"); } }
 @media (min-width: 1024px) { .loader-bg::before { left: 50%; width: max(100vw, 1728px); transform: translateX(-50%); } }
 .loader-moth path, .loader-moth ellipse, .loader-moth circle { transition: fill 0.7s ease; }
@@ -230,7 +240,7 @@ html[data-loading] button[aria-label="Ask Nyrro"] > span:first-child { opacity: 
 html[data-loading]:not([data-landing]) .nivvi-label { transform: translateX(-18px); }
 
 /* The Nyrro note and its button (components/layout/NyrroNote.tsx): the same paper as the page. */
-.nyrro-paper { background: #e8e5e4 url("/images/site/paper-sm.webp") center / cover no-repeat; }
+.nyrro-paper { background: rgb(225 228 221) url("/images/site/paper-sm.webp") center / cover no-repeat; background-blend-mode: multiply; }
 @media (min-width: 768px) { .nyrro-paper { background-image: url("/images/site/paper.webp"); } }
 
 
