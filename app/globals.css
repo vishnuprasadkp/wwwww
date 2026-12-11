@@ -29,7 +29,7 @@
 
 @layer base {
   html {
-    background: #cccbc4; /* paper colour, so overscroll / bars never flash white */
+    background: #d0d0c9; /* paper colour, so overscroll / bars never flash white */
     overscroll-behavior-y: none;
     color: var(--color-pigment);
     scroll-behavior: smooth;
@@ -117,7 +117,7 @@
   z-index: -1;
   opacity: 0.9;
   pointer-events: none;
-  background: rgb(225 228 221) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply;
+  background: rgb(231 235 228) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply;
 }
 @media (min-width: 768px) {
   .paper-bg { background-image: url("/images/site/paper.webp"); }
@@ -157,7 +157,7 @@
 @keyframes nivvi-pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 /* Mobile panel is full-screen, so it repeats the page's paper layer with identical geometry (seamless).
    From 768px up the panel is transparent and the page's own fixed texture shows straight through. */
-.nivvi-paper { position: absolute; top: 0; left: 0; width: 100%; height: max(1654px, 100lvh); opacity: 0.9; background: rgb(225 228 221) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply; }
+.nivvi-paper { position: absolute; top: 0; left: 0; width: 100%; height: max(1654px, 100lvh); opacity: 0.9; background: rgb(231 235 228) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply; }
 @keyframes nivvi-wave { 0%, 100% { transform: scaleY(0.18); } 50% { transform: scaleY(1); } }
 
 /* Full-screen Nyrro on phones: nothing from the page may show around or under it, only the paper. */
@@ -167,7 +167,7 @@
 
 /* Phone panel: paper-coloured shadow above and below, so a one-frame lag while the keyboard moves never exposes the page. */
 @media (max-width: 767.98px) {
-  .nivvi-panel { box-shadow: 0 -160px 0 0 #cccbc4, 0 160px 0 0 #cccbc4; }
+  .nivvi-panel { box-shadow: 0 -160px 0 0 #d0d0c9, 0 160px 0 0 #d0d0c9; }
 }
 
 /* The panel-header mark. At first it is the moth icon, which the roaming moth stands in for (so the icon hides). When
@@ -226,8 +226,8 @@ aside[data-moth-away] .nivvi-mark { width: 0; margin-top: 0; margin-right: -8px;
 html[data-loading] { overflow: hidden; }
 html[data-loading] .loader { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: none; }
 /* the paper over the page, laid exactly as the page lays its own (the same layer, the same size and the same fit), so its grain is the same size as the page's and does not change when the opening is gone */
-.loader-bg { position: absolute; inset: 0; background: #cccbc4; pointer-events: auto; overflow: hidden; }
-.loader-bg::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: max(1654px, 100lvh); opacity: 0.9; background: rgb(225 228 221) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply; }
+.loader-bg { position: absolute; inset: 0; background: #d0d0c9; pointer-events: auto; overflow: hidden; }
+.loader-bg::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: max(1654px, 100lvh); opacity: 0.9; background: rgb(231 235 228) url("/images/site/paper-sm.webp") center top / cover no-repeat; background-blend-mode: multiply; }
 @media (min-width: 768px) { .loader-bg::before { background-image: url("/images/site/paper.webp"); } }
 @media (min-width: 1024px) { .loader-bg::before { left: 50%; width: max(100vw, 1728px); transform: translateX(-50%); } }
 .loader-moth path, .loader-moth ellipse, .loader-moth circle { transition: fill 0.7s ease; }
@@ -240,7 +240,7 @@ html[data-loading] button[aria-label="Ask Nyrro"] > span:first-child { opacity: 
 html[data-loading]:not([data-landing]) .nivvi-label { transform: translateX(-18px); }
 
 /* The Nyrro note and its button (components/layout/NyrroNote.tsx): the same paper as the page. */
-.nyrro-paper { background: rgb(225 228 221) url("/images/site/paper-sm.webp") center / cover no-repeat; background-blend-mode: multiply; }
+.nyrro-paper { background: rgb(231 235 228) url("/images/site/paper-sm.webp") center / cover no-repeat; background-blend-mode: multiply; }
 @media (min-width: 768px) { .nyrro-paper { background-image: url("/images/site/paper.webp"); } }
 
 
