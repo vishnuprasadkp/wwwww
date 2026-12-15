@@ -40,8 +40,36 @@ const anchorOff = (el: HTMLElement) => Math.max(0, (parseFloat(getComputedStyle(
 const glide = (el: HTMLElement) => {
   const lenis = window.__lenis;
   if (!lenis) return el.scrollIntoView({ behavior: "smooth" });
+  // while the opening still plays the scroll is held; wait for it to end, then go (the request is not lost)
+  if (document.documentElement.hasAttribute("data-loading")) {
+    let n = 0;
+    const wait = window.setInterval(() => {
+      if (!el.isConnected || ++n > 200) return window.clearInterval(wait);
+      if (!document.documentElement.hasAttribute("data-loading")) {
+        window.clearInterval(wait);
+        window.setTimeout(() => glide(el), 300);
+      }
+    }, 150);
+    return;
+  }
   const far = Math.abs(el.getBoundingClientRect().top + anchorOff(el));
-  lenis.scrollTo(el, { offset: anchorOff(el), duration: Math.min(3.2, Math.max(1.8, far / 800)), easing: (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2) });
+  // The page can still change under the glide (the Nyrro panel docking narrows it and the text re-wraps, a picture above settles
+  // into its size), which leaves the heading short of the top or past it. So when the glide ends, and again a moment later, the
+  // section is measured and, if it is not where it should be, eased the last few pixels into place.
+  let tries = 0;
+  const settle = () => {
+    if (!el.isConnected) return;
+    const miss = el.getBoundingClientRect().top + anchorOff(el); // 0 when the section sits where it should
+    if (Math.abs(miss) > 3 && ++tries <= 4) {
+      lenis.scrollTo(el, { offset: anchorOff(el), duration: 0.5, easing: (t: number) => 1 - (1 - t) ** 3, onComplete: () => window.setTimeout(settle, 350) });
+    }
+  };
+  lenis.scrollTo(el, {
+    offset: anchorOff(el),
+    duration: Math.min(3.2, Math.max(1.8, far / 800)),
+    easing: (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2),
+    onComplete: () => window.setTimeout(settle, 350),
+  });
 };
 
 const uniq = <T,>(a: T[]) => Array.from(new Set(a));
