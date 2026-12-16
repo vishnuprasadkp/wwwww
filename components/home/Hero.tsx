@@ -9,7 +9,7 @@ import ViewWork from "./ViewWork";
 export default function Hero() {
   return (
     <section className="flex flex-col overflow-x-clip" style={{ minHeight: "calc(100svh - 57px)" }}>
-      <div className="grid flex-1 content-center gap-x-8 gap-y-6 px-5 pb-16 pt-10 md:content-start md:grid-cols-2 md:px-8 md:pb-[90px] md:pt-[34vh]">
+      <div className="grid flex-1 content-center gap-x-4 gap-y-6 px-5 pb-16 pt-10 md:content-start md:grid-cols-2 md:px-8 md:pb-[90px] md:pt-[34vh]">
         <h1 className="text-[17px] leading-[26px] md:-mb-2">I&apos;m Vishnu</h1>
         <p className="max-w-[560px] text-[1.75rem] leading-[38px] md:row-span-1 md:text-[2rem] md:leading-[44px]">
           I design experiences for the complex systems that run real work.
