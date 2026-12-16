@@ -1,40 +1,39 @@
-VISHNU PRASAD K P
-Portfolio • LinkedIn • vishnuprasadkp98@gmail.com • +91 9656 976 712
-PROFESSIONAL SUMMARY
-Product designer with 5 years of experience across enterprise SaaS, AI, and data-heavy platforms. I take complex, high-stakes systems
-from discovery to launch — working closely with product, engineering, and executive stakeholders. Comfortable owning ambiguous
-problems, building design systems that cut delivery time, and shipping products used by millions.
+Vishnu Prasad K P
+Senior Product Designer
+vishnuprasadkp98@gmail.com | +91 96569 76712
+Portfolio: vishnuprasad.space | LinkedIn: linkedin.com/in/vishnu-prasad-k-p-225949134
+
+SUMMARY
+Senior Product Designer with 5 years of end-to-end product design for AI and enterprise products, across web and mobile, used at national scale. I lead design for UnifyApps, an enterprise AI platform, and its customers, including HDFC Bank, Sony Pictures Networks India and Abu Dhabi's Department of Government Enablement. I design AI search, agent builders and decision-support tools, own a design system reused in 60+ deployments, mentor 6 designers, and work with PMs, engineers and client leaders from discovery to launch.
+
 EXPERIENCE
-Senior Product Designer   Oct 2024 – Present
-Itu Chaudhuri Design (embedded at UnifyApps)
-• Drove product design across 60+ enterprise deployments for HDFC Bank, Sony Networks, Jubilant FoodWorks, Dubai Development
-Authority, DGE Abu Dhabi, and more.
-• Designed consent and communication management products under India's DPDP Act — enabling 30M+ customers, 400M+ consent
-records, and 3M+ daily communications for HDFC Bank.
-• Owned and scaled the UnifyApps design system across AI, Data Quality, Governance, and Workflow Automation — reused across 60+
-deployments to cut delivery time.
-• Ran 3 enterprise product initiatives in parallel, balancing stakeholder priorities, engineering constraints, and timelines.
-• Set up design-to-engineering handoff and review workflows that reduced back-and-forth and implementation inconsistencies.
-• Mentored 6 junior designers — running critiques, guiding growth, and holding WCAG 2.1 accessibility across products.
-Senior UI/UX Designer   Oct 2023 – Sep 2024
-Brane Enterprises
-• Led UX for 20+ client projects across e-commerce, finance, healthcare, and education on Brane's low-code platform.
-• Turned messy business and technical requirements into scalable workflows, working shoulder to shoulder with product and engineering.
-• Shipped responsive products with clean developer handoff, keeping design consistent across parallel projects.
-Senior UI/UX Designer   Nov 2021 – Oct 2023
-Kocha Technologies
-• Designed Nextdecentrum end-to-end — an NFT marketplace — covering onboarding, discovery, bidding, and wallet integration.
-• Translated requirements into wireframes, flows, and high-fidelity interfaces with a distributed engineering team.
-• Improved usability across core platform workflows through iterative design and steady stakeholder feedback.
+Senior Product Designer, Itu Chaudhuri Design Pvt. Ltd. | Oct 2024 to Present
+Dedicated to UnifyApps (enterprise AI platform) and its customers across India, the UAE and the US
+• AI enterprise search: designed permission-aware search that answers with cited sources, plus connector management and admin governance.
+• Agent Workforce Platform: designed a multi-agent builder with three modes (Simple, Workflow, Advanced), guardrails, reusable skills and a trace for every agent decision.
+• HDFC Bank consent platform: led design end to end for 30M+ customers under India's DPDP Act, designing customer and operations surfaces together so every consent action is audit-logged. Now holds 400M+ consent records, sends 3M+ messages a day and cut time to market for consent changes by 98%.
+• DGE Abu Dhabi committee platform: designed an agentic governance app on tablet and web for 1,000+ proposals a month, with AI briefings, document intelligence and async voting. Delivered alongside Frog Design and Nagarro.
+• Mobile apps: designed mobile and web apps for clients in the UAE, including Dubai AI, Ajman AI, Air Arabia and Mashreq.
+• Sony Pictures Networks India: designed 4 enterprise products (contract lifecycle, board governance, sports rights scheduling, social intelligence). Cut board minute preparation from 2-3 days to about 4 hours, and time to insight from 48 hours to 90 minutes.
+• Design system: built and scaled the UnifyApps design system, reused across 60+ enterprise deployments.
+• Leadership: run 3 product initiatives in parallel, shaping direction with PMs, engineers and client executives. Mentor 6 designers and set design-to-dev handoff and WCAG 2.1 accessibility standards.
+
+Senior UI/UX Designer, Brane Enterprises | Oct 2023 to Sep 2024
+• Led UX for 20+ B2B and B2C client products on web and mobile, across finance, healthcare, e-commerce and education, from research and flows to high-fidelity UI and developer handoff.
+• Worked directly with product owners and engineering teams to shape requirements and ship releases.
+
+Senior UI/UX Designer, Kocha Technologies | Nov 2021 to Oct 2023
+• Designed an NFT marketplace end to end with a distributed engineering team.
+• Designed web and mobile products from concept to launch, owning user flows, wireframes, prototypes and visual design.
+
 SKILLS
-Design & Research:   Product Design, UX Design, Interaction Design, Information Architecture, User Flows, Design Systems,
-Component Libraries, Usability Testing, Journey Mapping, Accessibility (WCAG), Enterprise SaaS
-Strategy & Systems: Product Strategy, Product Discovery, Systems Thinking, User Research, Stakeholder Management, Design
-Leadership, DesignOps, Data Visualization
-AI & Tools:   Claude, AI Product Design, Prompt Engineering, Agentic UX, Generative Prototyping, Figma, Figma AI, FigJam,
-Miro, Framer, Google AI Studio, Adobe Creative Suite
+Product design: end-to-end product design, interaction design, information architecture, prototyping, design systems, data visualization, web, tablet and mobile apps, accessibility (WCAG 2.1)
+AI products: agentic UX, AI trust and explainability, human-in-the-loop workflows, prompt design, AI prototyping
+Leadership: product strategy, user research, usability testing, stakeholder management, design critique, mentoring, DesignOps
+Tools: Figma, FigJam, Framer, Miro, Adobe Creative Suite, Claude Code, Google AI Studio, GitHub, Vercel
+
 EDUCATION
-Bachelor of Planning & Architecture   Aug 2017 – May 2021
-NIT Bhopal, Madhya Pradesh, India
+Bachelor of Planning and Architecture, National Institute of Technology (NIT) Bhopal, 2017 to 2021
+
 LANGUAGES
-English (Professional) • Hindi (Conversational) • Malayalam (Native) • Tamil (Conversational)
+English (professional), Malayalam (native), Hindi and Tamil (conversational)
