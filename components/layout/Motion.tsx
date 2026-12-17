@@ -36,6 +36,30 @@ const target = (hash: string) => (hash.length > 1 ? document.getElementById(deco
 // a section has a wide empty space above its heading; going to one, the page stops with the heading near the top, not with that
 // empty space (a couple of hundred pixels of it) at the top
 const anchorOff = (el: HTMLElement) => Math.max(0, (parseFloat(getComputedStyle(el).paddingTop) || 0) - 64);
+// After going to a section, the page can keep growing above it (pictures arriving, the Nyrro panel docking and the text re-wrapping), which
+// carries the heading down from the top. So for a few seconds the section is held at the top: each time the page changes size, or every
+// moment, if it has drifted it is put back. Any scroll or key press by the visitor ends it at once.
+const pin = (el: HTMLElement, ms = 4500) => {
+  let done = false;
+  const fix = () => {
+    if (done || !el.isConnected) return;
+    if (Math.abs(el.getBoundingClientRect().top + anchorOff(el)) > 2) window.__lenis?.scrollTo(el, { offset: anchorOff(el), immediate: true, force: true });
+  };
+  const ro = new ResizeObserver(fix);
+  const main = document.querySelector("main");
+  if (main) ro.observe(main);
+  const iv = window.setInterval(fix, 150);
+  const evs = ["wheel", "touchstart", "keydown", "mousedown"] as const;
+  const end = () => {
+    if (done) return;
+    done = true;
+    window.clearInterval(iv);
+    ro.disconnect();
+    evs.forEach((e) => window.removeEventListener(e, end));
+  };
+  evs.forEach((e) => window.addEventListener(e, end, { passive: true }));
+  window.setTimeout(end, ms);
+};
 // a gentle in-and-out glide, longer for a longer way (never abrupt at either end)
 const glide = (el: HTMLElement) => {
   const lenis = window.__lenis;
@@ -62,7 +86,7 @@ const glide = (el: HTMLElement) => {
     const miss = el.getBoundingClientRect().top + anchorOff(el); // 0 when the section sits where it should
     if (Math.abs(miss) > 3 && ++tries <= 4) {
       lenis.scrollTo(el, { offset: anchorOff(el), duration: 0.5, easing: (t: number) => 1 - (1 - t) ** 3, onComplete: () => window.setTimeout(settle, 350) });
-    }
+    } else if (tries === 0) pin(el, 3000);
   };
   lenis.scrollTo(el, {
     offset: anchorOff(el),
@@ -264,6 +288,7 @@ export default function Motion() {
             const off = section.getBoundingClientRect().top + anchorOff(section);
             if (Math.abs(off) > 2) window.__lenis?.scrollTo(section, { offset: anchorOff(section), immediate: true, force: true });
           };
+          pin(section);
           const t1 = window.setTimeout(hold, 60);
           gsap.to(main, { opacity: 1, y: 0, duration: 0.5, delay: 0.08, ease: "power2.out", clearProps: "opacity,transform", onStart: hold });
           cleanups.push(() => window.clearTimeout(t1));
