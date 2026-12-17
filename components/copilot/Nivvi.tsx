@@ -14,7 +14,7 @@ type Msg = { role: "user" | "assistant"; content: string; html?: string; next?: 
 
 type NyrroReply = { answer: string; html: string; followups: string[]; match: { type: string; id: string; aspect?: string; score: number } };
 type NyrroLib = { version: string; fingerprint: string; create: (o?: { onMiss?: (q: string) => void }) => { ask: (q: string) => NyrroReply; reset: () => void }; selfTest: () => unknown };
-const NYRRO_SRC = "/nyrro.bundle.js?v=5baa25561b10f981";
+const NYRRO_SRC = "/nyrro.bundle.js?v=2baad26c37c8ca81";
 let nyrroLoading: Promise<NyrroLib> | null = null;
 /** Loads the locked Nyrro bundle once (it sets window.Nyrro; the console can run Nyrro.selfTest()). */
 function loadNyrro(): Promise<NyrroLib> {

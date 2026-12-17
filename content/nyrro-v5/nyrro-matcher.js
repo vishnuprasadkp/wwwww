@@ -296,7 +296,8 @@
         if (!h.c.intent || !intentById[h.c.intent]) continue;
         if (h.c.weak && ints.some(y => y.it.id !== h.c.intent && y.score >= 1)) continue;
         // a topic that matched a phrase of its own as long or longer keeps it ("b2b saas", "other ai agents")
-        if (ints.some(y => y.it.id !== h.c.intent && y.kw >= 1.7 && y.kw > 1 + 0.7 * (h.len - 1))) continue;
+        if (!h.c.strong && ints.some(y => y.it.id !== h.c.intent && y.kw >= 1.7 && y.kw > 1 + 0.7 * (h.len - 1))) continue;
+        // a "strong" concept (a domain or a person's trait) beats the loose "worked on" list
         const x = ints.find(y => y.it.id === h.c.intent);
         if (x) { x.score += 1.6 + 0.3 * h.len; x.kw = Math.max(x.kw, 1.7); }
         else ints.push({ it: intentById[h.c.intent], score: 2 + 0.3 * h.len, kw: 1.7 });

@@ -134,8 +134,8 @@ O("dashboards",
   followups=["Tell me about Sony", "Other projects"])
 
 O("domain-banking",
-  "His banking case study is **HDFC Bank**: consent and preference management for 30M+ customers under India's DPDP Act.\n\nWhat he took from it:\n\n- Regulation is a hard constraint, so compliance should happen naturally inside the workflow\n- Every number must be traceable\n- Customers and operators need to work from the same record",
-  followups=["Tell me about HDFC Bank", "Other banking projects"])
+  "Yes, a lot, across retail and corporate banking:\n\n- **HDFC Bank** (case study): consent management for 30M+ customers under the DPDP Act\n- **Mashreq Cash AI:** cross-border payment operations\n- **Mashreq Credit Initiation:** documents to corporate credit decisions\n- **Mashreq Incident Investigation:** root-cause analysis for banking services\n- **Brane Banking** (earlier in his career)\n\nWhat he took from it: regulation is a hard constraint, so compliance should happen naturally inside the workflow, and every number must be traceable.",
+  followups=["Tell me about HDFC Bank", "Tell me about Mashreq credit", "Other banking projects"])
 
 O("domain-government",
   "His government case study is the **Committee Board Agentic App for DGE / ADEO, Abu Dhabi**: AI briefings, deliberation, voting and live minutes for 1,000+ proposals a month.\n\nWhat's different about government:\n\n- Accountability matters more than speed\n- AI content must be clearly labelled\n- Every decision needs a recorded rationale",
